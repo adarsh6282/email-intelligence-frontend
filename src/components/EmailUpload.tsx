@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { uploadEmail } from "../services/email.services";
 import type { UploadResult } from "../types/email.types";
+import EmailAnswers from "./EmailAnswers";
 
 const EmailUpload = () => {
   const [file, setFile] = useState<File | null>(null);
@@ -127,21 +128,7 @@ const EmailUpload = () => {
         </button>
       </form>
 
-      {result && (
-        <div className="mt-6 border rounded-lg p-4">
-          <h2 className="font-semibold">
-            Upload successful
-          </h2>
-
-          <p>Status: {result.status}</p>
-          <p className="break-all">
-            Email ID: {result.emailId}
-          </p>
-          <p className="break-all">
-            Job ID: {result.jobId}
-          </p>
-        </div>
-      )}
+      {result && <EmailAnswers key={result.emailId} upload={result} />}
     </div>
   );
 };

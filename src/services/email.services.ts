@@ -1,5 +1,5 @@
 import { api } from "./axios.services";
-import type { UploadResponse } from "../types/email.types";
+import type { AnswerRun, UploadResponse } from "../types/email.types";
 
 export const uploadEmail = async (
   file: File,
@@ -13,7 +13,7 @@ export const uploadEmail = async (
     "/emails/upload",
     formData,
     {
-      onUploadProgress: (event:any) => {
+      onUploadProgress: (event) => {
         if (event.total) {
           onProgress(
             Math.round((event.loaded / event.total) * 100)
@@ -25,3 +25,18 @@ export const uploadEmail = async (
 
   return response.data;
 };
+
+export async function getEmailStatus(id: string, signal: AbortSignal) {
+  const response = await api.get<{ data: { status: string } }>(`/emails/${id}/status`, { signal });
+  return response.data.data.status;
+}
+
+export async function submitAnswer(id: string, question: string) {
+  const response = await api.post<{ data: AnswerRun }>(`/emails/${id}/answers`, { question });
+  return response.data.data;
+}
+
+export async function getAnswer(id: string, answerId: string, signal: AbortSignal) {
+  const response = await api.get<{ data: AnswerRun }>(`/emails/${id}/answers/${answerId}`, { signal });
+  return response.data.data;
+}
