@@ -1,13 +1,40 @@
 # Email to Answer workspace
 
-The React workspace uses the existing local email, processing, answer, history, and evidence APIs. The workspace launcher starts Vite and the backend on loopback and generates a fresh internal credential on each run. The browser opens the workspace directly. Use the existing private server configuration for PostgreSQL, ClamAV, versioned S3, Docling, and local Ollama. The [pipeline guide](../server/docs/automated-pipeline.md) documents those prerequisites.
+The React workspace uses the local email, processing, answer, history, and evidence APIs. The workspace launcher starts Vite and the backend on loopback and generates a fresh internal credential on each run. Start the document worker separately when processing uploads.
+
+## What to install
+
+- **Node.js 24 with npm.** Select version 24 in the Windows installer download. Confirm both commands work in a new PowerShell window with `node --version` and `npm.cmd --version`. [Node.js downloads](https://nodejs.org/en/download)
+- **A web browser** such as Edge, Chrome, or Firefox to open the workspace.
+- **Project dependencies.** Keep `client` and `server` side by side. Run `npm.cmd ci` once in each directory. The client command installs React, Vite, TypeScript, and the other frontend packages from its lockfile.
+
+The launcher starts the backend from the sibling `server` directory, so complete the backend installation and configuration before launching the UI. [Server installation checklist](../server/README.md#what-to-install)
+
+## Configuration
+
+| Setting | Existing workspace | Isolated E2E workspace |
+| --- | --- | --- |
+| `EMAIL_WORKSPACE_PROFILE` in the launching PowerShell session | `existing` | `e2e` |
+| Development address | `http://127.0.0.1:5173` by default when available | `http://127.0.0.1:5174` by default |
+| Backend | Launcher starts the sibling `server` on a free loopback port | Same launcher with isolated database and storage |
+
+The browser calls same-origin `/api/emails` routes. The launcher supplies the backend bearer token through its proxy. This setup requires no `client/.env` settings. Keep database credentials, AWS credentials, and API tokens out of Vite variables and browser code.
+
+Set `EMAIL_WORKSPACE_PROFILE` before running the launcher and use the same profile in the worker terminal. `--port` selects the frontend port, `--strictPort` fails if it is occupied, and `--open` launches the browser. E2E mode always uses strict port selection. [E2E provisioning and startup](../server/docs/e2e-workspace.md)
+
+To preview the built frontend, run these commands from `client` after configuring the same backend services.
+
+```powershell
+npm.cmd run build
+npm.cmd run preview -- --port 4173 --strictPort --open
+```
 
 ## Start locally from PowerShell
 
-Stop the previous frontend with Ctrl+C. The workspace command below manages its own backend. You can leave an existing worker running.
+From `client`, run the following for the existing profile. Stop any frontend occupying port 5173 with Ctrl+C. You can leave a worker running if it uses the same profile.
 
 ```powershell
-Set-Location 'C:\Users\kpada\OneDrive\Documents\email-to-answer\client'
+$env:EMAIL_WORKSPACE_PROFILE = 'existing'
 npm.cmd run dev -- --port 5173 --strictPort
 ```
 
@@ -15,6 +42,7 @@ If the pg-boss worker is stopped, start it in a second terminal. Enable S3 uploa
 
 ```powershell
 Set-Location 'C:\Users\kpada\OneDrive\Documents\email-to-answer\server'
+$env:EMAIL_WORKSPACE_PROFILE = 'existing'
 $env:ALLOW_S3_UPLOAD = 'true'
 $env:PIPELINE_VISUAL_EXTRACTION = 'false'
 $env:PIPELINE_PAGE_RECOVERY = 'false'
